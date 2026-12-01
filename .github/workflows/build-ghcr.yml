@@ -20,7 +20,7 @@ jobs:
 
       - name: Teste (mesmo jeito que o render.py liga o pod)
         run: |
-          docker run -d --name t -p 8888:8888 -e JUPYTER_PASSWORD=teste123 \
+          docker run -d --name meca_t -p 8888:8888 -e JUPYTER_PASSWORD=teste123 \
             --entrypoint bash "$IMG" -c "(/start.sh &) ; cd /workspace ; sleep infinity"
           ok=0
           for i in $(seq 1 30); do
@@ -30,14 +30,14 @@ jobs:
             if [ "$a" = 200 ] && [ "$b" = 200 ]; then ok=1; break; fi
             sleep 1
           done
-          [ "$ok" = 1 ] || { docker logs t | tail -30; exit 1; }
+          [ "$ok" = 1 ] || { docker logs meca_t | tail -30; exit 1; }
           c=$(curl -s -o /dev/null -w '%{http_code}' -X PUT -H 'Content-Type: application/json' \
             -d '{"type":"file","format":"text","content":"oi"}' \
             "http://localhost:8888/api/contents/workspace/teste.txt?token=teste123")
           echo "PUT=$c"; [ "$c" = 201 ] || [ "$c" = 200 ] || exit 1
-          docker exec t test -f /workspace/teste.txt
-          docker exec t blender --version | head -1
-          docker exec t ffmpeg -version | head -1
+          docker exec meca_t test -f /workspace/teste.txt
+          docker exec meca_t blender --version | head -1
+          docker exec meca_t ffmpeg -version | head -1
 
       - name: Tamanho
         run: docker image ls "$IMG"
