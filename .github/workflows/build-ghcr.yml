@@ -24,8 +24,8 @@ jobs:
             --entrypoint bash "$IMG" -c "(/start.sh &) ; cd /workspace ; sleep infinity"
           ok=0
           for i in $(seq 1 30); do
-            a=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8888/api/status?token=teste123")
-            b=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8888/api/contents/workspace?token=teste123&content=0")
+            a=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8888/api/status?token=teste123" || true)
+            b=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8888/api/contents/workspace?token=teste123&content=0" || true)
             echo "t=${i}s status=$a workspace=$b"
             if [ "$a" = 200 ] && [ "$b" = 200 ]; then ok=1; break; fi
             sleep 1
